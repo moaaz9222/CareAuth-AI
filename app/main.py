@@ -19,10 +19,21 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# CORS — SEC-7: restricted to frontend origin
+import os
+
+# CORS — Support local development and Vercel cloud deployments
+frontend_origin = os.getenv("FRONTEND_ORIGIN", "*")
+allowed_origins = [
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+]
+if frontend_origin and frontend_origin != "*" and frontend_origin not in allowed_origins:
+    allowed_origins.append(frontend_origin)
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
+    allow_origins=allowed_origins if frontend_origin != "*" else ["*"],
+    allow_origin_regex=r"https://.*\.vercel\.app" if frontend_origin != "*" else None,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
