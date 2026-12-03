@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install schema validation dependencies
+        run: python -m pip install --upgrade pip pydantic
+      - name: Validate Python compilation across app/ and contracts/
+        run: |
+          python - << 'EOF'
+          import pathlib, py_compile, sys
+          files = list(pathlib.Path("app").rglob("*.py")) + [pathlib.Path("contracts/contracts.py")]
+          for f in files:
+              py_compile.compile(str(f), doraise=True)
+          print(f"Compiled {len(files)} Python modules successfully.")
+          EOF
+      - name: Validate frozen Pydantic contracts import
+        run: python -c "import contracts.contracts as c; print('Contracts loaded:', c.CoverageStatus.PRIOR_AUTHORIZATION_REQUIRED)"
