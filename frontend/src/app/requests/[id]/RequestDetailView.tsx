@@ -3,6 +3,7 @@
 import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { DocumentType } from "@/lib/contracts";
+import { API_BASE } from "@/lib/api";
 
 export function RequestDetailView({ requestId }: { requestId: string }) {
   const router = useRouter();
@@ -22,7 +23,7 @@ export function RequestDetailView({ requestId }: { requestId: string }) {
 
   const fetchRequest = async () => {
     try {
-      const res = await fetch(`http://localhost:8000/api/v1/requests/${requestId}`);
+      const res = await fetch(`${API_BASE}/requests/${requestId}`);
       if (res.ok) {
         const data = await res.json();
         setRequest(data);
@@ -58,14 +59,14 @@ export function RequestDetailView({ requestId }: { requestId: string }) {
 
   const handleAnalyze = async () => {
     showToast("Triggering parallel AI analysis...");
-    await fetch(`http://localhost:8000/api/v1/requests/${requestId}/analyze`, { method: "POST" });
+    await fetch(`${API_BASE}/requests/${requestId}/analyze`, { method: "POST" });
     fetchRequest();
   };
 
   const handleSubmit = async () => {
     setIsSubmitting(true);
     showToast("Generating packet and transmitting to payer...");
-    await fetch(`http://localhost:8000/api/v1/requests/${requestId}/submit`, { method: "POST" });
+    await fetch(`${API_BASE}/requests/${requestId}/submit`, { method: "POST" });
     fetchRequest();
     setIsSubmitting(false);
   };
@@ -84,7 +85,7 @@ export function RequestDetailView({ requestId }: { requestId: string }) {
       formData.append("doc_types", activeUploadDocType || DocumentType.OTHER);
       
       showToast(`Uploading ${file.name}...`);
-      await fetch(`http://localhost:8000/api/v1/requests/${requestId}/documents`, {
+      await fetch(`${API_BASE}/requests/${requestId}/documents`, {
         method: "POST",
         body: formData
       });

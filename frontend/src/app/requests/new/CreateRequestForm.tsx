@@ -1,17 +1,22 @@
 "use client";
 
-import { useState } from "react";
+import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { DocumentType } from "@/lib/contracts";
+import { API_BASE } from "@/lib/api";
 
-export function CreateRequestForm({ referenceData }: { referenceData: any }) {
+interface Props {
+  referenceData: any;
+}
+
+export function CreateRequestForm({ referenceData }: Props) {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [documents, setDocuments] = useState<{ file: File; docType: string }[]>([]);
+  const [documents, setDocuments] = useState<{ file: File; docType: DocumentType }[]>([]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
-      const newDocs = Array.from(e.target.files).map(file => ({ file, docType: "" }));
+      const newDocs = Array.from(e.target.files).map(file => ({ file, docType: DocumentType.CLINICAL_NOTES }));
       setDocuments([...documents, ...newDocs]);
     }
   };
@@ -20,7 +25,7 @@ export function CreateRequestForm({ referenceData }: { referenceData: any }) {
     setDocuments(documents.filter((_, i) => i !== index));
   };
 
-  const updateDocType = (index: number, type: string) => {
+  const updateDocType = (index: number, type: DocumentType) => {
     const updated = [...documents];
     updated[index].docType = type;
     setDocuments(updated);
@@ -46,12 +51,7 @@ export function CreateRequestForm({ referenceData }: { referenceData: any }) {
     });
 
     try {
-      const res = await fetch("/api/v1/requests", { // Let's call the backend directly or via an internal API route? No, wait, if I call backend directly I might hit CORS. I'll construct FormData and pass it to api client, but I am in browser so I should call http://localhost:8000/api/v1 directly if it has CORS, or I'll just use full URL.
-        method: "POST",
-        body: formData
-      });
-      // Actually let's use the full API URL for simplicity
-      const backendRes = await fetch("http://localhost:8000/api/v1/requests", {
+      const backendRes = await fetch(`${API_BASE}/requests`, {
         method: "POST",
         body: formData
       });
@@ -63,7 +63,7 @@ export function CreateRequestForm({ referenceData }: { referenceData: any }) {
       const data = await backendRes.json();
       
       // Auto trigger analyze since submit label is "Create & Analyze"
-      await fetch(`http://localhost:8000/api/v1/requests/${data.id}/analyze`, { method: "POST" });
+      await fetch(`${API_BASE}/requests/${data.id}/analyze`, { method: "POST" });
       
       router.push(`/requests/${data.id}`);
     } catch (err) {
@@ -154,7 +154,7 @@ export function CreateRequestForm({ referenceData }: { referenceData: any }) {
                   <span className="flex-1 text-sm truncate font-medium">{doc.file.name}</span>
                   <select 
                     value={doc.docType} 
-                    onChange={(e) => updateDocType(i, e.target.value)}
+                    onChange={(e) => updateDocType(i, e.target.value as DocumentType)}
                     required
                     className="border-slate-300 rounded border p-1 text-sm bg-white"
                   >

@@ -1,6 +1,6 @@
 import { RequestListResponse, RequestSummary, CoverageResult, DocumentationResult, ResolutionResult, SubmissionPacket, DocumentType, Urgency } from "./contracts";
 
-const API_BASE = "http://localhost:8000/api/v1";
+export const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
 
 export interface RequestDetail extends RequestSummary {
   member_number: string;

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { API_BASE } from "@/lib/api";
 
 export function PayerPortalView() {
   const [submissions, setSubmissions] = useState<any[]>([]);
@@ -9,12 +10,12 @@ export function PayerPortalView() {
 
   const fetchSubmissions = async () => {
     try {
-      const res = await fetch("http://localhost:8000/api/v1/payer/submissions");
+      const res = await fetch(`${API_BASE}/payer/submissions`);
       if (res.ok) {
         const data = await res.json();
         setSubmissions(data.submissions || []);
         // also get mode
-        const modeRes = await fetch("http://localhost:8000/api/v1/payer/mode");
+        const modeRes = await fetch(`${API_BASE}/payer/mode`);
         if (modeRes.ok) {
           const modeData = await modeRes.json();
           setMode(modeData.mode);
@@ -33,7 +34,7 @@ export function PayerPortalView() {
 
   const toggleMode = async () => {
     const newMode = mode === "scripted" ? "manual" : "scripted";
-    await fetch(`http://localhost:8000/api/v1/payer/mode`, {
+    await fetch(`${API_BASE}/payer/mode`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ mode: newMode })
@@ -42,7 +43,7 @@ export function PayerPortalView() {
   };
 
   const submitDecision = async (subId: string, decision: string, reason_code: string = "", reason_text: string = "") => {
-    await fetch(`http://localhost:8000/api/v1/payer/submissions/${subId}/decision`, {
+    await fetch(`${API_BASE}/payer/submissions/${subId}/decision`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ decision, reason_code, reason_text })
